@@ -191,7 +191,14 @@ assembly. It can be audited independently in
 
 The repository contains 228 Lean modules covering the complete proof chain,
 the pinned Lean toolchain and dependency lock, third-party provenance and
-licenses, and detailed verification notes.
+licenses, citation metadata, and detailed verification notes.
+
+## Citation and license
+
+Machine-readable citation metadata for this formalization is provided in
+[`CITATION.cff`](CITATION.cff). The original development is released under the
+[Apache License 2.0](LICENSE); vendored sources retain the upstream notices and
+licenses recorded in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ## Navigation
 
