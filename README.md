@@ -147,15 +147,11 @@ all-integer almost-sure bound:
 The names describe the mathematical ancestry of the route. No theorem from
 the literature is inserted as an unproved premise of the public result.
 
-## Repository scope
+## Repository contents
 
-This is the exact transitive Lean import closure of the unconditional theorem,
-not the larger workspace in which it was developed. It contains 233 Lean
-modules together with the pinned toolchain, dependency lock, provenance, and
-verification notes.
-
-Development drafts, generated documents, build products, unrelated Erdős
-problems, and unused historical #520 modules are intentionally absent.
+The repository contains 233 Lean modules covering the complete proof chain,
+the pinned Lean toolchain and dependency lock, third-party provenance and
+licenses, and detailed verification notes.
 
 ## Navigation
 
