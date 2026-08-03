@@ -22,7 +22,8 @@ def Erdos520Disproof : Prop :=
 def Erdos520NoPositiveConstant : Prop :=
   NoPositiveLILConstant μ partialSum
 
-/-- Interface for the lemmas retained from Caich's current paper.
+/-- Historical thin-block interface for the lemmas retained from Caich's
+current paper.
 
 The field `criticalUpperBound_of_thinBlock` packages the published
 decomposition, smoothing, small-energy estimate, stopped martingale
@@ -36,11 +37,11 @@ structure CaichCurrentInputs where
     ThinPrimeBlockMomentBound μ thinBlockData →
       CriticalUpperBound μ partialSum
 
-/-- The proposed new ingredient, separated from Caich's current inputs. -/
+/-- The thin-block moment ingredient, separated from Caich's other inputs. -/
 def CaichRepairCertificate (hCaich : CaichCurrentInputs) : Prop :=
   ThinPrimeBlockMomentBound μ hCaich.thinBlockData
 
-/-- Conditional formal endpoint of the repaired Caich route. -/
+/-- Conditional formal endpoint of the historical thin-block route. -/
 theorem erdos520Disproof_of_caichCurrentInputs
     (hCaich : CaichCurrentInputs)
     (hRepair : CaichRepairCertificate hCaich) :

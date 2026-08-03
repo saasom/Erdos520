@@ -2,7 +2,7 @@
 
 ## Outcome
 
-Erdős #520 is now disproved unconditionally in Lean.  The active headline
+Erdős #520 is now answered in the negative in Lean.  The active headline
 theorems are
 
 ```lean
@@ -18,8 +18,8 @@ in `Erdos/Problem520/Unconditional.lean`.  The first proves almost surely
 ```
 
 The companion theorem therefore rules out every positive signed limsup
-constant at Erdős's normalization.  Neither theorem has a mathematical
-premise.
+constant at Erdős's normalization.  Neither theorem has a theorem hypothesis;
+their `#print axioms` output contains only Lean's standard foundations.
 
 ## Former Harper premise: closed
 
@@ -47,9 +47,8 @@ The former effective-prime-number-theorem premise has been removed.  A
 kernel-checked Selberg-sieve proof of Brun--Titchmarsh is vendored under
 `Erdos/Problem520/External`, and
 `Erdos/Problem520/CaichBrunTitchmarsh.lean` proves the exact uniform
-short-window estimate needed by the Caich schedule.  Thus a zero-premise
-kernel theorem now requires formalizing only Harper's published analytic
-result.
+short-window estimate needed by the Caich schedule.  Together with the
+internal Harper development below, this closes the former prime-input premise.
 
 The strong PNT component inside that Harper argument is no longer a missing
 input either.  A minimal port of the kernel-checked `MediumPNT` proof is now
@@ -150,13 +149,12 @@ no-positive-constant endpoint all report exactly:
 propext, Classical.choice, Quot.sound
 ```
 
-The complete aggregate build succeeds with 8,551 jobs.
+The complete aggregate build succeeds with 8,542 jobs.
 
 ## Verification
 
 ```sh
-lake build Erdos.Problem520
+lake build
 ```
 
-The aggregate #520 target builds successfully.  Unrelated in-progress
-#1144 files remain outside this audit.
+The aggregate #520 target builds successfully.

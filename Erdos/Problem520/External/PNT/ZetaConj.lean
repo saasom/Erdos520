@@ -1,4 +1,4 @@
-import Erdos.Problem520.External.Architect
+import Erdos.Problem520.External.Architect.Attribute
 import Mathlib.Analysis.Calculus.Deriv.Star
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.NumberTheory.Harmonic.ZetaAsymp
@@ -155,4 +155,3 @@ theorem intervalIntegral_conj {f : ℝ → ℂ} {a b : ℝ} :
     ∫ (x : ℝ) in a..b, conj (f x) = conj (∫ (x : ℝ) in a..b, f x) := by
   rw [intervalIntegral.intervalIntegral_eq_integral_uIoc, integral_conj, ← RCLike.conj_smul,
     ← intervalIntegral.intervalIntegral_eq_integral_uIoc]
-

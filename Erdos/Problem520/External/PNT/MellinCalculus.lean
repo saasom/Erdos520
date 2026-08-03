@@ -1,4 +1,4 @@
-import Erdos.Problem520.External.Architect
+import Erdos.Problem520.External.Architect.Attribute
 import Batteries.Tactic.Lemma
 import Mathlib.Algebra.GroupWithZero.Units.Basic
 import Mathlib.Analysis.MellinTransform
@@ -1525,4 +1525,3 @@ lemma Smooth1MellinDifferentiable {Ψ : ℝ → ℝ} {ε : ℝ} (diffΨ : ContDi
       mul_one]
     rw [_root_.abs_of_nonneg <| Smooth1Nonneg Ψnonneg hx hε.1]
     exact Smooth1LeOne Ψnonneg mass_one hε.1 hx
-
