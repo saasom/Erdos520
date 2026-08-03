@@ -1,6 +1,7 @@
 # Erdős Problem #520 — resolved in the negative in Lean 4
 
 [![Verify Lean proof](https://github.com/saasom/Erdos520/actions/workflows/verify.yml/badge.svg)](https://github.com/saasom/Erdos520/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21782016.svg)](https://doi.org/10.5281/zenodo.21782016)
 
 This repository contains a premise-free, kernel-checked Lean 4 proof that the
 answer to [Erdős Problem #520](https://www.erdosproblems.com/520) is **no**.
@@ -199,6 +200,10 @@ Machine-readable citation metadata for this formalization is provided in
 [`CITATION.cff`](CITATION.cff). The original development is released under the
 [Apache License 2.0](LICENSE); vendored sources retain the upstream notices and
 licenses recorded in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+The fixed `v1.0.0` archive is identified by
+[10.5281/zenodo.21782017](https://doi.org/10.5281/zenodo.21782017); the
+[concept DOI](https://doi.org/10.5281/zenodo.21782016) always resolves to the
+latest archived release.
 
 ## Navigation
 
