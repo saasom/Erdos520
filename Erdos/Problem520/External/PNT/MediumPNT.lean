@@ -1,4 +1,4 @@
-import Erdos.Problem520.External.Architect
+import Erdos.Problem520.External.Architect.Attribute
 import Erdos.Problem520.External.PNT.MellinCalculus
 import Erdos.Problem520.External.PNT.ZetaBounds
 import Erdos.Problem520.External.PNT.ZetaConj
@@ -4283,4 +4283,3 @@ theorem MediumPNT : ∃ c > 0,
       · positivity
 
 #print axioms MediumPNT
-

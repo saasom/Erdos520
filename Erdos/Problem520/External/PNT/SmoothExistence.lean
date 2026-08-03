@@ -1,4 +1,4 @@
-import Erdos.Problem520.External.Architect
+import Erdos.Problem520.External.Architect.Attribute
 import Batteries.Tactic.Lemma
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import Mathlib.Tactic.Bound
@@ -105,4 +105,3 @@ lemma SmoothExistence :
       apply hνContDiff.continuous.continuousOn.div continuousOn_id ?_
       simp only [mem_Icc, ne_eq, and_imp, id_eq]
       intros; linarith
-

@@ -14,7 +14,7 @@ namespace Problem520
 noncomputable def log₂ (N : ℕ) : ℝ :=
   Real.log (Real.log (N : ℝ))
 
-/-- The upper-bound scale supplied by the proposed Caich repair. -/
+/-- The critical almost-sure upper-bound scale used in the proof. -/
 noncomputable def criticalScale (η : ℝ) (N : ℕ) : ℝ :=
   Real.sqrt N * log₂ N ^ (1 / 4 + η)
 
@@ -25,8 +25,8 @@ noncomputable def lilScale (N : ℕ) : ℝ :=
 
 /-- Almost-sure `1/4 + η` upper bounds for every positive `η`.
 
-The constant may depend on the sample and on `η`.  This is the direct Lean
-form of the strengthened theorem asserted by the proposed repair.
+The constant may depend on the sample and on `η`. This is the direct Lean
+form of the quantitative theorem proved by the development.
 -/
 def CriticalUpperBound {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (M : Ω → ℕ → ℝ) : Prop :=
@@ -69,7 +69,7 @@ theorem eventually_lilScale_pos :
   filter_upwards [eventually_gt_atTop (0 : ℕ), eventually_log₂_pos] with N hN hlog
   exact Real.sqrt_pos.2 (mul_pos (by exact_mod_cast hN) hlog)
 
-/-- At `η = 1/8`, the quotient of the repaired scale by the LIL scale is
+/-- At `η = 1/8`, the quotient of the critical scale by the LIL scale is
 exactly the decaying power `(log₂ N)^(-1/8)` for all sufficiently large `N`.
 -/
 theorem criticalScale_div_lilScale_eventually :
@@ -92,8 +92,8 @@ theorem tendsto_log₂_rpow_neg_one_eighth :
   exact hpow.comp tendsto_log₂_atTop
 
 /-- The strengthened `1/4 + η` almost-sure upper bound implies the zero-LIL
-conclusion.  No probabilistic axiom is used here; this is the deterministic
-endpoint of the proposed repair.
+conclusion. No probabilistic axiom is used here; this is the deterministic
+endpoint of the quantitative estimate.
 -/
 theorem zeroLIL_of_criticalUpperBound {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {M : Ω → ℕ → ℝ}

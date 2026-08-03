@@ -1,10 +1,14 @@
 # Erdős Problem #520 — resolved in the negative in Lean 4
 
+[![Verify Lean proof](https://github.com/saasom/Erdos520/actions/workflows/verify.yml/badge.svg)](https://github.com/saasom/Erdos520/actions/workflows/verify.yml)
+
 This repository contains a premise-free, kernel-checked Lean 4 proof that the
 answer to [Erdős Problem #520](https://www.erdosproblems.com/520) is **no**.
-For the squarefree Rademacher random multiplicative function, Erdős's proposed
-law-of-the-iterated-logarithm normalization is too large: the normalized
-partial sums converge almost surely to zero.
+Its public theorems use no assumptions beyond Lean's standard foundations
+(`propext`, `Classical.choice`, and `Quot.sound`), as verified by
+`#print axioms`. For the squarefree Rademacher random multiplicative function,
+Erdős's proposed law-of-the-iterated-logarithm normalization is too large: the
+normalized partial sums converge almost surely to zero.
 
 ## The problem
 
@@ -56,9 +60,10 @@ theorem erdos520NoPositiveConstant_unconditional :
     Erdos520NoPositiveConstant
 ```
 
-The result disproves the normalization in Problem #520. It does not claim a
-matching lower bound or determine the exact almost-sure envelope at a smaller
-normalization.
+Thus the answer to Problem #520 is no. This result does not determine whether
+the exact candidate scale `sqrt(N) (log log N)^(1/4)` has a finite positive
+limsup, nor does it prove a matching lower bound. The sharp almost-sure
+envelope at that scale remains open.
 
 ## Audit the statement first
 
@@ -99,6 +104,10 @@ hypothesis, or external oracle in their dependency chain. The analytic inputs
 used by the endpoint are proved in Lean, either in this development, in
 Mathlib, or in the vendored kernel-checked source closures described below.
 
+A literal text search finds `axiom qc` and `axiom hqc` inside a documentation
+example in the vendored `AdditiveCombination.lean` tactic. They occur inside a
+block comment, are not Lean declarations, and do not appear in any axiom audit.
+
 To reproduce the audit, elaborate the endpoint file:
 
 ```sh
@@ -120,9 +129,11 @@ lake build
 lake env lean Erdos/Problem520/Unconditional.lean
 ```
 
-A clean verification build of this repository completes 8,547 jobs. Linter
-warnings do not affect kernel checking; the build must finish successfully and
-the final command must report exactly the three standard axioms listed above.
+GitHub Actions performs the same full build and axiom audit on every commit and
+pull request. Its axiom report is retained as a downloadable workflow artifact.
+Linter warnings do not affect kernel checking; the build must finish
+successfully and the final command must report exactly the three standard
+axioms listed above.
 
 ## Proof architecture
 
@@ -147,9 +158,38 @@ all-integer almost-sure bound:
 The names describe the mathematical ancestry of the route. No theorem from
 the literature is inserted as an unproved premise of the public result.
 
+The active endpoint proves the aligned Caich-style block and residual
+estimates directly in Lean. The historical conditional thin-block interfaces
+in `Final.lean` are retained for comparison, but the unconditional theorem
+does not use them.
+
+## Independent Harper formalization
+
+The central input is itself a premise-free public theorem:
+
+```lean
+theorem harperRademacherInitialMomentStatement_unconditional :
+    HarperRademacherInitialMomentStatement
+```
+
+It proves that there are absolute constants `C > 0` and `Y ≥ 2` such that,
+for every `y ≥ Y`,
+
+```text
+E[(2π smoothEnergy(y) / log y)^(2/3)]
+  ≤ C / (1 + log log y)^(1/3).
+```
+
+This closes in the kernel the Harper low-moment input consumed by the
+Caich/Lau–Tenenbaum–Wu part of the argument. Its proof includes the Euler
+product, tilted law, Gaussian/barrier comparison, central and noncentral
+moment iterations, Parseval identity, tail estimate, and final weighted
+assembly. It can be audited independently in
+[`HarperUnconditionalInitialMoment.lean`](Erdos/Problem520/HarperUnconditionalInitialMoment.lean).
+
 ## Repository contents
 
-The repository contains 233 Lean modules covering the complete proof chain,
+The repository contains 228 Lean modules covering the complete proof chain,
 the pinned Lean toolchain and dependency lock, third-party provenance and
 licenses, and detailed verification notes.
 

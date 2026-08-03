@@ -1,4 +1,4 @@
-import Erdos.Problem520.External.Architect
+import Erdos.Problem520.External.Architect.Attribute
 import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.Normed.Order.Lattice
@@ -279,4 +279,3 @@ lemma SmallSquareInRectangle {z w p : ℂ} (pInRectInterior : Rectangle z w ∈ 
   obtain ⟨ε, hε0, hε⟩ := ((Complex.nhds_hasBasis_square p).1 _).mp pInRectInterior
   filter_upwards [Ioo_mem_nhdsGT (hε0)] with _ ⟨hε'0, hε'⟩
   exact subset_trans (square_subset_square hε'0 hε'.le) hε
-

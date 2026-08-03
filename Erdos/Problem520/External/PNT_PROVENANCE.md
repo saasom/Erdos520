@@ -8,17 +8,19 @@ The files under `PNT/` are the minimal import closure of the theorem
 - commit: `d7f9e2bfdcc7e34dfb9328b7494a6d424ff50c96`
 - license: Apache-2.0, reproduced in `PNT_LICENSE`
 
-Only module import paths were changed to place the proof below
-`Erdos.Problem520.External.PNT`.  The following compatibility changes were
-needed for the project's Lean 4.30 / Mathlib 4.30 toolchain:
+Module import paths were changed to place the proof below
+`Erdos.Problem520.External.PNT`. The vendored Architect dependency was reduced
+to the four modules required by the live `@[blueprint]` attributes and
+`blueprint_comment` commands. The following compatibility changes were needed
+for the project's Lean 4.30 / Mathlib 4.30 toolchain:
 
 - two complex-coordinate simplification lists in
   `ResidueCalcOnRectangles.lean`;
 - two tactic/API updates in `ZetaBounds.lean`;
 - explicit complex-coordinate normalization in `MediumPNT.lean`.
 
-The files under `Architect/` provide the blueprint commands used by those
-sources and come from:
+The four files under `Architect/` provide the blueprint attributes and
+commands used by those sources and come from:
 
 - repository: `https://github.com/hanwenzhu/LeanArchitect`
 - tag: `v4.29.0`
@@ -27,7 +29,9 @@ sources and come from:
 
 Their import paths were changed to
 `Erdos.Problem520.External.Architect`; `Architect/Command.lean` also contains
-the small Lean 4.30 `exportEntriesFnEx?` callback-shape port.
+the small Lean 4.30 `exportEntriesFnEx?` callback-shape port. The upstream
+output, load, dependency-collection, and `sorry_using` tactic modules are not
+needed to elaborate the PNT proof and are not included.
 
 The vendored `MediumPNT` theorem and the downstream Problem 520 oscillatory
 prime-block endpoint have both been audited with `#print axioms`; they use
