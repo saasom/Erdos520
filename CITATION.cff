@@ -1,19 +1,20 @@
 cff-version: 1.2.0
 message: "If you use this formalization, please cite it using the metadata below."
 title: "Erdős Problem #520: A Lean 4 proof that the answer is no"
-version: 1.0.0
-doi: "10.5281/zenodo.21782017"
+version: 1.1.0
+doi: "10.5281/zenodo.21782016"
 date-released: 2026-08-04
 type: software
 license: Apache-2.0
 authors:
-  - given-names: "Sigurd"
+  - given-names: "Sigurd William Rachlew"
     family-names: "Høystad"
 repository-code: "https://github.com/saasom/Erdos520"
 abstract: >-
   A premise-free, kernel-checked Lean 4 proof that the answer to Erdős
   Problem #520 is negative for the squarefree Rademacher random
-  multiplicative function.
+  multiplicative function. Version 1.1.0 includes a public expository proof
+  note with a statement-level audit and prose-to-Lean correspondence.
 keywords:
   - "Lean 4"
   - "formal proof"

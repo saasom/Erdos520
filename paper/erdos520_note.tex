@@ -1,0 +1,520 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{xurl}
+\definecolor{linkblue}{rgb}{0.05,0.15,0.45}
+\definecolor{leangray}{gray}{0.45}
+\usepackage[colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue]{hyperref}
+\emergencystretch=2em
+
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
+  breaklines=true,frame=single,framerule=0.3pt,xleftmargin=1em,xrightmargin=1em}
+
+% One edit retags every link in the paper.
+\newcommand{\leantag}{v1.1.0}
+\newcommand{\leanurl}[1]{\href{https://github.com/saasom/erdos520/blob/\leantag/Erdos/Problem520/#1}{\nolinkurl{#1}}}
+\newcommand{\leanref}[2]{\par\nopagebreak\vspace{1pt}
+  {\footnotesize\color{leangray}\raggedright\textsf{Lean:}\ \texttt{#1}\ \linebreak[1]\textsf{in}\ #2\par}\vspace{2pt}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\loglog}{\log\log}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+
+\title{A self-contained Lean~4 proof that Erd\H{o}s Problem \#520\\ has a negative answer}
+\author{Sigurd William Rachlew H\o ystad}
+\date{August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $f$ be the squarefree Rademacher random multiplicative function and
+$M_f(N)=\sum_{n\le N}f(n)$. We describe a Lean~4 development, kernel-checked
+and free of unproved hypotheses, of the following theorem: for every
+$\eta>0$, almost surely $|M_f(N)|\ll_{\omega,\eta}\sqrt{N}\,(\loglog
+N)^{1/4+\eta}$. Consequently $M_f(N)/\sqrt{N\loglog N}\to 0$ almost surely,
+so the limiting positive constant proposed in Erd\H{o}s Problem \#520 does
+not exist: the answer to the problem is no. The proof follows the
+Hal\'asz--Lau--Tenenbaum--Wu--Caich martingale approach; the analytic core
+is Harper's low-moment estimate for random Euler products, and the step
+removing Caich's $\sqrt{\loglog}$ loss is a conditional high-moment
+estimate on thin prime blocks, uniform in the moment degree. The
+development is self-contained: every input, including Harper's moment
+estimate, the prime number theorem, and Brun--Titchmarsh, is proved inside
+it, and the endpoint theorems depend only on Lean's three standard
+foundational axioms.
+\end{abstract}
+
+\section{Introduction}
+
+Let $\{f(p)\}_{p\ \mathrm{prime}}$ be independent random variables taking
+the values $\pm 1$ with probability $1/2$ each. Extend $f$ multiplicatively
+to squarefree integers and set $f(n)=0$ when $n$ is not squarefree; this is
+the (squarefree) Rademacher random multiplicative function introduced by
+Wintner \cite{Wintner} as a model for the M\"obius function. Write
+\[
+M_f(N)\;=\;\sum_{n\le N}f(n).
+\]
+Since $\E\,M_f(N)^2\sim c\,N$, one may ask whether $M_f$ obeys a law of the
+iterated logarithm of Khinchine type, as sums of independent signs do.
+Erd\H{o}s \cite{Erdos61} posed this as follows (Problem \#520 in the
+catalogue \cite{ErdosProblems}): does there exist a constant $c>0$ such
+that, almost surely,
+\begin{equation}\label{eq:520}
+\limsup_{N\to\infty}\frac{M_f(N)}{\sqrt{N\loglog N}}\;=\;c\,?
+\end{equation}
+
+The history of almost sure upper bounds is as follows. Wintner
+\cite{Wintner} proved $M_f(N)=O(N^{1/2+\varepsilon})$ and that
+$O(N^{1/2-\varepsilon})$ fails; Erd\H{o}s sharpened the upper bound to
+$\sqrt N(\log N)^{O(1)}$; Hal\'asz \cite{Halasz} introduced the
+conditioning-on-small-primes and hypercontractivity machinery and obtained
+$\sqrt N\exp(O(\sqrt{\loglog N\cdot\log_3 N}))$; Lau, Tenenbaum, and Wu
+\cite{LTW} obtained $\sqrt N(\loglog N)^{2+\varepsilon}$; Mastrostefano
+\cite{Mastro} proved the $1/4+\varepsilon$ bound for the sum restricted to
+integers with a prime factor exceeding $\sqrt x$; and Caich \cite{Caich}
+proved $\sqrt N(\loglog N)^{3/4+\varepsilon}$ for the full sum. In the other direction Harper
+\cite{HarperOmega} proved that almost surely
+$|M_f(N)|\ge\sqrt N(\loglog N)^{1/4-\varepsilon}$ for arbitrarily large
+$N$, so the true fluctuation scale is $\sqrt N(\loglog N)^{1/4+o(1)}$,
+strictly below the scale in \eqref{eq:520}. None of these results decides
+\eqref{eq:520}: an upper bound settles it negatively exactly when its
+$\loglog$ exponent drops below $1/2$, and Caich's $3/4$ does not.
+
+The main theorem of the Lean development crosses that threshold.
+
+\begin{theorem}[Sharp almost sure upper bound]\label{thm:main}
+For every $\eta>0$, almost surely there is a constant
+$C=C(\omega,\eta)\ge 0$ such that for all sufficiently large $N$,
+\[
+|M_f(N)|\;\le\;C\,\sqrt{N}\,(\loglog N)^{1/4+\eta}.
+\]
+\leanref{criticalUpperBound\_unconditional}{\leanurl{Unconditional.lean}}
+\end{theorem}
+
+\begin{corollary}[Negative answer to \#520]\label{cor:520}
+Almost surely $M_f(N)/\sqrt{N\loglog N}\to 0$. In particular the limsup in
+\eqref{eq:520} equals $0$ almost surely, and no constant $c>0$ satisfies
+\eqref{eq:520}. The answer to Erd\H{o}s Problem \#520 is no.
+\leanref{erdos520Disproof\_unconditional,\
+erdos520NoPositiveConstant\_unconditional}{\leanurl{Unconditional.lean}}
+\end{corollary}
+
+The deduction is one line of exponent arithmetic: taking $\eta=1/8$ in
+Theorem~\ref{thm:main} gives
+$|M_f(N)|/\sqrt{N\loglog N}\ll_\omega(\loglog N)^{-1/8}\to 0$, and signed
+convergence follows from absolute convergence since the normalizer is
+eventually positive.
+
+Theorem~\ref{thm:main} does not determine the sharp almost sure envelope at
+the corrected scale $\sqrt N(\loglog N)^{1/4}$; by Harper's lower bound
+that question is the right form of the LIL problem for $M_f$, and it
+remains open.
+
+\subsection*{Note}
+The bound of Theorem~\ref{thm:main} has also been proved by Durkan and
+Pearce-Crump \cite{DPC} and, independently, in a circulated manuscript of
+Korsky and Reis \cite{KR}, accompanied by a partial Lean formalization.
+
+\subsection*{How to read this note}
+Section~\ref{sec:route} presents the proof as ordinary mathematics: the
+route is stated as a sequence of named propositions, and the gray tags
+beneath each statement point to the Lean theorem that discharges it, at
+the tagged release. Section~\ref{sec:formal} records the formal endpoint
+statements and the short semantic audit a skeptical reader should perform;
+Section~\ref{sec:formalization} records the build, formalization choices,
+and axiom audit; Table~\ref{tab:map} collects the full correspondence.
+
+\section{The proof route}\label{sec:route}
+
+The argument is the Hal\'asz martingale approach in the form given by Lau,
+Tenenbaum, and Wu \cite{LTW} and sharpened by Caich \cite{Caich}, with one
+new estimate (Proposition~\ref{prop:block}). Constants are tracked
+explicitly in the Lean sources and suppressed here.
+
+\subsection{Decomposition and schedule}
+
+Writing $P(n)$ for the largest prime factor of $n$, the partial sum splits
+into a smooth part and a largest-prime part.
+
+\begin{proposition}[Largest-prime decomposition]\label{prop:decomp}
+For all $x$,
+\[
+M_f(x)\;=\;\sum_{\substack{n\le x\\ P(n)\le y}}f(n)
+\;+\;\sum_{y<p\le x}f(p)\!\!\sum_{\substack{m\le x/p\\ P(m)<p}}\!\!f(m),
+\]
+with no squareful remainder term in the squarefree model.
+\leanref{partialSum\_largestPrimeDecomposition}{\leanurl{LargestPrimeDecomposition.lean}}
+\end{proposition}
+
+The largest-prime part is a martingale in the filtration obtained by
+revealing prime signs in increasing order. When the sign at $p$ is
+revealed, every prime dividing $m$ in the inner sum is smaller than $p$;
+the coefficient of $f(p)$ is therefore measurable with respect to the
+earlier-prime filtration, while $f(p)$ is fresh. Its predictable quadratic
+variation is a sum over primes of squared smooth sums. We control it using
+the normalized energies $I_j$ and the maximal smooth block energies $U_j$
+on a schedule of thin prime blocks. The macro scale is
+$X_\ell=2^{2^{\ell^{K}}}$ and each macro step is cut into
+$\ell^{K+1}$ thin blocks along an aligned integer schedule (with finitely
+many small scales clamped, so this identity is eventual). This replaces the
+real-exponential endpoints used in the paper treatments by exact integer
+recursions; proved width, coverage, and entropy estimates supply the
+geometric bounds used downstream.
+\leanref{alignedThinEndpoint\_logLog\_width,\
+alignedThinInitial\_le\_previousOuter,\
+card\_alignedRootExpTests\_le\_exp\_entropy}{\leanurl{AlignedIntegerGeometry.lean}}
+
+\subsection{Harper's moment estimate and stopping}
+
+The analytic core is Harper's ``better than square-root cancellation''
+phenomenon \cite{HarperFMPi} for the normalized smooth energy at the
+initial cutoff.
+
+\begin{proposition}[Harper low-moment estimate]\label{prop:harper}
+There are absolute constants $C>0$ and $Y$ such that for all $y\ge Y$,
+\[
+\E\bigl[\,I_y^{\,2/3}\bigr]\;\le\;\frac{C}{(1+\loglog y)^{1/3}}.
+\]
+\leanref{harperRademacherInitialMomentStatement\_unconditional}{\leanurl{HarperUnconditionalInitialMoment.lean}}
+\end{proposition}
+
+The proof of Proposition~\ref{prop:harper} occupies the largest part of
+the development: Euler-product normalization, tilted product laws,
+Gaussian and ballot comparisons, shrinking central bands, moving-height
+noncentral shells, Parseval assembly, and tail control, distributed across
+the \texttt{Harper*} modules. Feeding the moment bound into a martingale
+maximal estimate for the exact normalized energy yields Caich's stopping
+statement.
+
+\begin{proposition}[Energy stopping]\label{prop:stop}
+Assuming Proposition~\ref{prop:harper}, there are positive absolute
+constants $c_0,C'$ such that, along the aligned schedule used here and for
+$T_1>0$,
+\[
+\mu\!\left\{c_0T_1^{1/2}\ell^{-K/2}
+       \le \max_{j\le J_\ell} I_j\right\}
+\;\le\;T_1^{-1/4}+C'T_1^{-1/6}.
+\]
+In particular, with $T_1(\ell)=\ell^{10}$, the failure probabilities are
+summable and the normalized energies are almost surely eventually small
+along the full schedule.
+\leanref{measureReal\_scheduledCaichEnergy\_max\_le\_of\_harperMoment}{\leanurl{CaichSmallEnergy.lean}}
+\end{proposition}
+
+\subsection{The thin-block high-moment estimate}
+
+Here is the step that separates exponent $1/4$ from Caich's $3/4$. In
+\cite{Caich} the passage from one thin block to the next is controlled by
+a first-moment estimate over polynomially many blocks---specifically
+$J_\ell=\lceil K\ell^K\log 2\rceil$ in that schedule---and this incurs the
+loss that becomes the extra factor $\sqrt{\loglog}$. The aligned Lean
+schedule has $\ell^{K+1}$ blocks once the finite initial clamping has
+disappeared. We prove:
+
+\begin{proposition}[Thin-block conditional moment estimate]\label{prop:block}
+Let $U_j$ denote the maximal smooth energy contributed by the $j$-th thin
+block, and $\mathcal F_{j-1}$ the $\sigma$-algebra of all earlier prime
+signs. For every integer moment degree $r\ge2$, uniformly over admissible
+scales and block indices,
+\[
+\bigl(\E\bigl[\,U_j^{\,r}\;\big|\;\mathcal F_{j-1}\bigr]\bigr)^{1/r}
+\;\le\;C\,e^{C r/\ell}\;I_{j-1}.
+\]
+\leanref{conditional\_realSmoothBlockMoment\_le\_autoIntegrable,\
+exists\_clampedAlignedIntegerThinPrimeBlockMomentBound}{\leanurl{Equation16.lean}, \leanurl{AlignedClampedSchedule.lean}}
+\end{proposition}
+
+The proof is short by the standards of this subject: conditional Doob in
+$L^{2r}$ for the martingale in the new block's signs, Bonami--Hal\'asz
+hypercontractivity to compare high and low conditional moments, Minkowski
+to reassemble, and the bound that each thin block carries reciprocal-prime
+mass $O(1/\ell)$. The corresponding paper estimate follows from Mertens;
+for the aligned schedule the development derives the required bound from
+its kernel-checked prime estimates. This produces the benign factor
+$e^{Cr/\ell}$ in place of a growing one.
+
+\begin{corollary}[No union-bound loss]\label{cor:noloss}
+Specializing $r=\ell$ in Proposition~\ref{prop:block} and applying
+conditional Markov gives a per-block tail of size $2^{-\ell}$; the union
+over all $\ell^{K+1}$ blocks and all macro scales is summable, and
+Borel--Cantelli closes the step with no $\sqrt{\loglog}$ factor.
+\leanref{exists\_localizedThinBlockTailConstant\_of\_momentBound,\
+ae\_eventually\_caichBlockEnergyMax\_le,\
+exists\_clampedAlignedBlockEnergyMaxGood\_of\_harper}{\leanurl{ThinBlockTail.lean}, \leanurl{ThinBlockMaximum.lean}, \leanurl{AlignedClampedBlockControl.lean}}
+\end{corollary}
+
+\subsection{Concentration, the smooth part, and interpolation}
+
+The block maximum is not by itself the variance bound needed for
+concentration. The development makes the intervening smoothing and
+remainder analysis explicit.
+
+\begin{proposition}[Quadratic-variation reduction and residuals]\label{prop:qv}
+Write $V$ for the predictable quadratic variation at a selected test point
+$x>0$. If, for $\ell>1$ and $D,B\ge0$,
+\[
+\frac{V}{x}\le D\bigl(\ell\log\ell\,M+E\bigr),\qquad
+M\le B\frac{\sqrt{\ell^{10}/(\ell\log\ell)}}{\ell^{K/2}},
+\qquad
+E\le B\frac{\ell^{10}}{\ell^{K/2}},
+\]
+then
+\[
+V\le 2DB\,x\frac{\ell^{10}}{\ell^{K/2}}.
+\]
+Here $M=\max_j U_j$. The concrete remainder $E$ is the unaccounted
+smoothed main term plus the normalized short-interval error $W/x$. It is
+dominated by the five paper-facing components
+$\lambda_2,\lambda_3,L_{12},L_2,W/x$. In the selected aligned
+specialization the two $\lambda$ components vanish identically, and the
+development proves summability of the failure events for the remaining
+three components before applying this deterministic reduction.
+\leanref{quadraticVariation\_le\_of\_smoothing\_block\_aux\_caich,\
+largestPrimeQuadraticVariation\_div\_le\_concreteSmoothing,\
+summable\_measureReal\_selectedAlignedHarperL12\_failure,\
+summable\_measureReal\_selectedAlignedHarperL2\_failure\_of\_smoothingExponent,\
+summable\_selectedAlignedHarperConcreteW\_failure}{\leanurl{QuadraticVariationReduction.lean}, \leanurl{CaichConcreteSmoothingReduction.lean}, \leanurl{CaichAlignedResidualL12.lean}, \leanurl{CaichAlignedResidualL2.lean}, \leanurl{CaichAlignedFinalAssembly.lean}}
+\end{proposition}
+
+\begin{proposition}[Stopped martingale concentration]\label{prop:hoeffding}
+For $u\ge0$ and $T>0$, the largest-prime martingale $L$ and its predictable
+quadratic variation $V$ satisfy
+\[
+\mu\{\omega:u\le |L(\omega)|\ \hbox{and}\ V(\omega)\le T\}
+\le 2\exp\!\left(-\frac{u^2}{2T}\right).
+\]
+Proposition~\ref{prop:qv}, not the energy-stopping event alone, supplies
+the required bound $V\le T$ almost surely eventually at the selected test
+points.
+\leanref{largestPrime\_stoppedTail\_measureReal\_le}{\leanurl{LargestPrimeHoeffding.lean}}
+\end{proposition}
+
+The development proves Proposition~\ref{prop:hoeffding} in a form
+specialized to real predictable-Rademacher transforms, which suffices for
+every application in this proof and carries a better constant than the
+general complex-martingale statement quoted in the paper treatments; see
+Section~\ref{sec:formalization}.
+
+\begin{proposition}[Smooth contribution]\label{prop:smooth}
+The smooth part is negligible at the target scale: squarefree
+orthogonality gives the second-moment bound, a Rankin--Chebyshev estimate
+controls smooth numbers along the schedule, and Borel--Cantelli assembles
+the almost sure statement.
+\leanref{ae\_eventually\_smoothContribution\_alignedRootExpTests}{\leanurl{AlignedSmoothContribution.lean}}
+\end{proposition}
+
+The prime-counting inputs required above, an effective prime number
+theorem for the schedule asymptotics and a uniform Brun--Titchmarsh
+inequality for short windows, are proved in vendored, kernel-checked
+developments (Section~\ref{sec:formalization}).
+
+\begin{proposition}[Interpolation to all integers]\label{prop:ltw}
+The bound of Theorem~\ref{thm:main} holds at every integer once it holds
+along the root-exponential test mesh $x_i=\lfloor\exp(i^{c_0})\rfloor$, by
+the Lau--Tenenbaum--Wu fourth-moment interpolation argument.
+\leanref{LauTenenbaumWuRademacherInterpolation\_unconditional}{\leanurl{LTWMeshGap.lean}, \leanurl{PublishedInterpolation.lean}}
+\end{proposition}
+
+Assembling Propositions~\ref{prop:decomp} through \ref{prop:ltw} yields
+Theorem~\ref{thm:main}, and Corollary~\ref{cor:520} follows by the
+deterministic exponent arithmetic of the introduction.
+\leanref{criticalUpperBound\_of\_harper,\ zeroLIL\_of\_criticalUpperBound}{\leanurl{Final.lean}, \leanurl{Basic.lean}}
+
+\section{The formal statements}\label{sec:formal}
+
+A proof kernel certifies proofs, not meanings. The reader who wants the
+guarantee of the abstract must check, by inspection, that the formal
+statements say what Section~\ref{sec:route} says; this section makes that
+audit a finite task of roughly six hundred lines.
+
+The sample space is $\Omega=\N\to\mathtt{Bool}$ with the infinite product
+$\mu$ of fair coin measures; independence of the coordinate signs is
+proved, not assumed. The random function is defined by
+$f(\omega,n)=\prod_{p\mid n}\varepsilon_\omega(p)$ for squarefree $n$ and
+$0$ otherwise, and the partial sum is one-indexed, so
+$\texttt{partialSum}\ \omega\ N=\sum_{n=1}^{N}f(n)$ exactly.
+\leanref{f, partialSum, iIndepFun\_\(\varepsilon\)}{\leanurl{Model.lean}}
+
+The endpoint predicates, displayed with mathematical notation in place of
+the Lean spellings (the source is the authority):
+\begin{lstlisting}
+CriticalUpperBound :=
+  forall eta > 0, a.s. exists C >= 0, eventually in N,
+    |M(N)| <= C * sqrt(N) * (log log N)^(1/4 + eta)
+
+ZeroLIL :=
+  a.s.  |M(N)| / sqrt(N * log log N)  tends to  0
+
+NoPositiveLILConstant :=
+  a.s. forall c > 0,
+    limsup  M(N) / sqrt(N * log log N)  is not  c
+\end{lstlisting}
+\leanref{CriticalUpperBound, ZeroLIL, NoPositiveLILConstant}{\leanurl{Basic.lean}}
+
+Three points deserve emphasis. The constant may depend on the sample point
+and on $\eta$, with the bound eventual in $N$ inside the almost sure set:
+the standard reading of an almost sure $\ll$. In the third predicate the
+almost sure quantifier stands outside $\forall c$, so a single null set
+excludes every candidate constant simultaneously. And the limsup is taken
+of the \emph{signed} normalized sum, matching \eqref{eq:520} as posed. The
+problem-specific propositions are definitionally these predicates applied
+to $(\mu,\texttt{partialSum})$, and the three public theorems are stated
+with no hypotheses.
+\leanref{Erdos520Disproof, Erdos520NoPositiveConstant}{\leanurl{Final.lean}}
+
+\section{The formalization}\label{sec:formalization}
+
+The exact transitive import closure of the endpoint file comprises 228 Lean
+modules and 84{,}651 lines. The development is pinned to Lean
+\texttt{v4.30.0-rc2}, with the Mathlib and other package revisions fixed in
+the manifest.
+
+\subsection*{Axiom audit}
+The three public theorems depend on exactly
+\[
+\texttt{propext},\qquad\texttt{Classical.choice},\qquad\texttt{Quot.sound},
+\]
+Lean's standard foundations. No endpoint theorem depends on
+\texttt{sorryAx}, a user-declared axiom, an assumed published theorem, or
+\texttt{native\_decide}. The endpoint file terminates in
+\texttt{\#print axioms} commands for all three theorems; after installing
+the pinned toolchain,
+\begin{center}
+\texttt{lake exe cache get}\\
+\texttt{lake build Erdos.Problem520.Unconditional}\\
+\texttt{lake env lean Erdos/Problem520/Unconditional.lean}
+\end{center}
+reproduces the audit. For completeness, a literal source scan finds two
+\texttt{axiom} tokens in a commented example in
+\path{External/PNT/Tactic/AdditiveCombination.lean}. They are not
+declarations, and the \texttt{\#print axioms} results confirm that they do
+not contribute to an endpoint theorem.
+
+\subsection*{Formalization choices}
+Three deliberate deviations from the paper treatments are recorded here.
+First, the block schedule is integer-aligned rather than real-exponential;
+proved width, coverage, and entropy lemmas establish the downstream
+geometric estimates directly, and the alignment permits exact constants
+throughout. No direct identification of the two schedules is claimed.
+Second, the martingale tail estimate is a specialized real
+predictable-Rademacher Hoeffding bound rather than the general complex
+martingale statement quoted in the paper treatments; the specialization
+covers every use in this proof and carries a better constant, but it is not
+claimed to prove the general statement. Third, the prime-counting inputs
+are supplied by minimal vendored import closures of kernel-checked
+developments of the prime number theorem and the Selberg sieve, with
+upstream provenance and licenses recorded in the repository; these are
+proofs, not assumptions.
+
+\section{Prose-to-Lean correspondence}\label{sec:map}
+
+Table~\ref{tab:map} collects the correspondence between
+Section~\ref{sec:route} and the development; each entry hyperlinks to the
+file at the tagged release. Theorem names are stable identifiers and the
+recommended way to locate a step.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{0.17\textwidth}p{0.52\textwidth}p{0.23\textwidth}@{}}
+\toprule
+Step & Lean identifier & File \\
+\midrule
+Model and partial sum & \nolinkurl{f}, \nolinkurl{partialSum} & \leanurl{Model.lean}\\
+Endpoint predicates & \nolinkurl{CriticalUpperBound}, \nolinkurl{ZeroLIL} & \leanurl{Basic.lean}\\
+Prop.~\ref{prop:decomp} & \nolinkurl{partialSum_largestPrimeDecomposition} & \leanurl{LargestPrimeDecomposition.lean}\\
+Block schedule & \nolinkurl{alignedThinEndpoint_logLog_width} & \leanurl{AlignedIntegerGeometry.lean}\\
+Prop.~\ref{prop:harper} & \nolinkurl{harperRademacherInitialMomentStatement_unconditional} & \leanurl{HarperUnconditionalInitialMoment.lean}\\
+Prop.~\ref{prop:stop} & \nolinkurl{measureReal_scheduledCaichEnergy_max_le_of_harperMoment} & \leanurl{CaichSmallEnergy.lean}\\
+Prop.~\ref{prop:block} & \nolinkurl{exists_clampedAlignedIntegerThinPrimeBlockMomentBound} & \leanurl{AlignedClampedSchedule.lean}\\
+Cor.~\ref{cor:noloss} & \nolinkurl{exists_clampedAlignedBlockEnergyMaxGood_of_harper} & \leanurl{AlignedClampedBlockControl.lean}\\
+Prop.~\ref{prop:qv} & \nolinkurl{quadraticVariation_le_of_smoothing_block_aux_caich} & \leanurl{QuadraticVariationReduction.lean}\\
+Residual assembly & \nolinkurl{ae_eventually_selectedScaledAlignedHarper_auxiliary_of_mainGeometry} & \leanurl{CaichAlignedFinalAssembly.lean}\\
+Prop.~\ref{prop:hoeffding} & \nolinkurl{largestPrime_stoppedTail_measureReal_le} & \leanurl{LargestPrimeHoeffding.lean}\\
+Prop.~\ref{prop:smooth} & \nolinkurl{ae_eventually_smoothContribution_alignedRootExpTests} & \leanurl{AlignedSmoothContribution.lean}\\
+Prop.~\ref{prop:ltw} & \nolinkurl{LauTenenbaumWuRademacherInterpolation_unconditional} & \leanurl{LTWMeshGap.lean}\\
+Assembly & \nolinkurl{criticalUpperBound_of_harper} & \leanurl{Final.lean}\\
+Endpoints & the three \texttt{\ldots\_unconditional} theorems & \leanurl{Unconditional.lean}\\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between the proof route and the development.}
+\label{tab:map}
+\end{table}
+\clearpage
+
+
+\section{Closing remarks}
+
+The sharp almost sure envelope of $M_f$ at the scale
+$\sqrt N(\loglog N)^{1/4}$ remains open. Because the associated
+multiplicative chaos has polynomial rather than Gaussian
+tails \cite{HarperFMPi}, one
+heuristic possibility is that the correct formulation there is an integral
+test rather than a limiting constant. This is not asserted as a theorem.
+The development contains infrastructure with which such a refinement could
+be attacked and formalized.
+
+\subsection*{Acknowledgements}
+The development and this note were produced in collaboration with AI
+systems, principally OpenAI's GPT-5.6 Pro, together with Anthropic's Claude
+Fable 5, under the author's direction, with all formal mathematical claims
+discharged in Lean and audited as described above. The author thanks the
+maintainers of Mathlib and of the kernel-checked prime number theorem and
+sieve developments vendored here.
+
+\begin{thebibliography}{99}
+
+\bibitem{Caich} R.~Caich, \emph{Almost sure upper bound for random
+multiplicative functions}, arXiv:2304.00943.
+
+\bibitem{DPC} B.~Durkan and A.~Pearce-Crump, \emph{A sharp almost sure
+upper bound for partial sums of random multiplicative functions},
+arXiv:2607.29429, July 2026.
+
+\bibitem{Erdos61} P.~Erd\H{o}s, \emph{Some unsolved problems}, Magyar Tud.
+Akad. Mat. Kutat\'o Int. K\"ozl. \textbf{6} (1961), 221--254.
+
+\bibitem{ErdosProblems} T.~Bloom (ed.), \emph{Erd\H{o}s Problems},
+Problem \#520, \url{https://www.erdosproblems.com/520}.
+
+\bibitem{Halasz} G.~Hal\'asz, \emph{On random multiplicative functions},
+in Hubert Delange colloquium (Orsay, 1982), Publ. Math. Orsay \textbf{83-4},
+Univ. Paris XI, Orsay, 1983, 74--96.
+
+\bibitem{HarperFMPi} A.~J.~Harper, \emph{Moments of random multiplicative
+functions, I: Low moments, better than square-root cancellation, and
+critical multiplicative chaos}, Forum Math. Pi \textbf{8} (2020), e1.
+
+\bibitem{HarperOmega} A.~J.~Harper, \emph{Almost sure large fluctuations
+of random multiplicative functions}, Int. Math. Res. Not. \textbf{2023},
+no.~3, 2095--2138.
+
+\bibitem{KR} S.~Korsky and V.~Reis, \emph{The 1/4-Exponent for Rademacher
+Random Multiplicative Functions}, circulated manuscript, August 2026,
+accompanied by a partial Lean formalization.
+
+\bibitem{LTW} Y.-K.~Lau, G.~Tenenbaum, and J.~Wu, \emph{On mean values of
+random multiplicative functions}, Proc. Amer. Math. Soc. \textbf{141}
+(2013), 409--420.
+
+\bibitem{Mastro} D.~Mastrostefano, \emph{An almost sure upper bound for
+random multiplicative functions on integers with a large prime factor},
+Electron. J. Probab. \textbf{27} (2022), 1--21.
+
+\bibitem{Wintner} A.~Wintner, \emph{Random factorizations and Riemann's
+hypothesis}, Duke Math. J. \textbf{11} (1944), 267--275.
+
+\end{thebibliography}
+
+\end{document}
