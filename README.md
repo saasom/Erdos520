@@ -66,6 +66,18 @@ the exact candidate scale `sqrt(N) (log log N)^(1/4)` has a finite positive
 limsup, nor does it prove a matching lower bound. The sharp almost-sure
 envelope at that scale remains open.
 
+## Expository proof note
+
+Release `v1.1.0` includes a public note describing the mathematical route,
+model conventions, formal endpoint statements, axiom audit, and exact
+prose-to-Lean correspondence:
+
+- [Proof note (PDF)](paper/erdos520_note.pdf)
+- [LaTeX source](paper/erdos520_note.tex)
+
+The theorem and file links embedded in the PDF are pinned to the `v1.1.0`
+release tag.
+
 ## Audit the statement first
 
 A proof checker verifies formal statements, so the definitions are deliberately
@@ -192,7 +204,8 @@ assembly. It can be audited independently in
 
 The repository contains 228 Lean modules covering the complete proof chain,
 the pinned Lean toolchain and dependency lock, third-party provenance and
-licenses, citation metadata, and detailed verification notes.
+licenses, citation metadata, the expository proof note, and detailed
+verification notes.
 
 ## Citation and license
 
